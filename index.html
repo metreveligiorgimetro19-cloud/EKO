@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eka's Diamond Wheel 💎 Project: Metro</title>
+<style>
+/* 💎 Cinematic Core - შენარჩუნებულია უცვლელად */
+:root {
+    --bg-dark: #05050a;
+    --gold: #ffcf40;
+    --gold-dim: #b89329;
+    --rose: #ff758c;
+    --violet: #8e44ad;
+    --violet-glow: #e056fd;
+    --glass: rgba(255, 255, 255, 0.03);
+    --border: rgba(255, 255, 255, 0.08);
+}
+
+body {
+    margin: 0; font-family: 'Montserrat', 'Segoe UI', sans-serif; text-align: center;
+    background-color: var(--bg-dark); color: white; overflow-x: hidden; min-height: 100vh;
+    display: flex; justify-content: center; align-items: center; position: relative;
+}
+
+/* ❄️ მუდმივი ეფექტების ფენა (არ უშლის ხელს ღილაკებს) */
+#bg-effects {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 1;
+}
+.snowflake { position: absolute; top: -20px; color: white; user-select: none; animation: fall linear forwards; }
+.balloon { position: absolute; bottom: -150px; border-radius: 50%; opacity: 0.6; animation: floatUp ease-in infinite; box-shadow: inset -10px -10px 20px rgba(0,0,0,0.3); }
+
+@keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+@keyframes floatUp {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.6; }
+    100% { transform: translateY(-120vh) rotate(20deg); opacity: 0; }
+}
+
+/* 💎 შენი ორიგინალი დიზაინი */
+.main-card {
+    background: var(--glass); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+    border-radius: 60px; padding: 60px;
+    max-width: 950px; border: 1px solid var(--border);
+    box-shadow: 0 40px 100px rgba(0,0,0,0.8);
+    position: relative; z-index: 10;
+}
+
+.greeting-text { font-size: 28px; color: var(--gold); margin-bottom: 10px; font-weight: 800; text-transform: uppercase; }
+h1 { font-size: 55px; margin-top: 5px; font-weight: 900; background: linear-gradient(135deg, #fff, var(--gold), #ff8c00, #ff758c); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+.btn-group { margin-bottom: 35px; }
+button { margin: 8px; padding: 16px 35px; font-size: 16px; border-radius: 50px; border: 1px solid var(--border); cursor: pointer; font-weight: bold; background: rgba(255, 255, 255, 0.05); color: white; transition: 0.4s; }
+
+#result-container { margin: 30px auto; min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 30px; background: rgba(0,0,0,0.4); padding: 20px; }
+#gift-image { max-height: 230px; border-radius: 20px; border: 4px solid var(--gold); display: none; box-shadow: 0 0 40px rgba(255, 207, 64, 0.4); margin-bottom: 15px; }
+
+.wheel-outer { position: relative; display: inline-block; margin: 25px 0; }
+#canvas { border: 12px solid #111; border-radius: 50%; background: #000; }
+.pointer { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 20px solid transparent; border-right: 20px solid transparent; border-top: 40px solid var(--gold); z-index: 100; }
+
+.btn-spin { background: linear-gradient(135deg, var(--gold), #ff8c00); color: black; font-size: 22px; padding: 20px 60px; font-weight: 900; border: none; box-shadow: 0 15px 40px rgba(255, 207, 64, 0.3); border-radius: 50px; }
+.btn-spin:disabled { background: #333 !important; color: #777 !important; cursor: not-allowed; }
+</style>
+</head>
+<body>
+
+<div id="bg-effects"></div>
+
+<div class="main-card">
+    <div class="greeting-text">გილოცავ ეკო დიდი სიყვარულით მეტროსგან ❤️</div>
+    <h1>💎 Eka's Diamond Wheel Project</h1>
+    
+    <div class="btn-group">
+        <button onclick="surprise()">🎁 სიურპრიზი</button>
+        <button onclick="toggleMusic()">🎵 მუსიკა</button>
+        <button onclick="goTikTok()">📹 TikTok</button>
+    </div>
+
+    <div id="result-container">
+        <img id="gift-image" src="">
+        <div id="winner-display" style="font-size: 30px; color: gold; font-weight: bold;">დაატრიალე და გაიგე შენი იღბალი! ✨</div>
+    </div>
+
+    <div class="wheel-outer">
+        <div class="pointer"></div>
+        <canvas id="canvas" width="400" height="400"></canvas>
+    </div>
+    
+    <div style="margin-top: 30px;">
+        <button id="spinBtn" class="btn-spin" onclick="spinWheel()">დაატრიალე იღბალი! 🌀</button>
+    </div>
+</div>
+
+<audio id="bgMusic" src="Video Project 1.m4a" loop></audio>
+<audio id="applauseSound" src="Nickelodeon ApplauseClapping Sound Effects.mp3"></audio>
+<audio id="failSound" src="Fail Sound Effect.mp3"></audio>
+
+<script>
+// ✨ ეფექტების ლოგიკა
+function initEffects() {
+    const container = document.getElementById('bg-effects');
+    setInterval(() => {
+        const s = document.createElement('div');
+        s.className = 'snowflake'; s.innerHTML = '❄';
+        s.style.left = Math.random() * 100 + 'vw';
+        s.style.fontSize = (Math.random() * 10 + 10) + 'px';
+        s.style.animationDuration = (Math.random() * 3 + 4) + 's';
+        container.appendChild(s);
+        setTimeout(() => s.remove(), 6000);
+    }, 250);
+
+    setInterval(() => {
+        const colors = ['#ffcf40', '#ff758c', '#a29bfe', '#ffffff'];
+        const b = document.createElement('div');
+        b.className = 'balloon';
+        b.style.left = Math.random() * 100 + 'vw';
+        b.style.background = colors[Math.floor(Math.random() * colors.length)];
+        const size = (Math.random() * 20 + 40) + 'px';
+        b.style.width = size; b.style.height = (parseFloat(size) * 1.3) + 'px';
+        b.style.animationDuration = (Math.random() * 5 + 7) + 's';
+        container.appendChild(b);
+        setTimeout(() => b.remove(), 12000);
+    }, 2000);
+}
+initEffects();
+
+// 🎡 შენი ორიგინალური კოდი (ზუსტად გადმოტანილი)
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const spinBtn = document.getElementById("spinBtn");
+const winnerText = document.getElementById("winner-display");
+const giftImg = document.getElementById("gift-image");
+
+let gifts = [
+    { text: "ჯავახიშვილში ჩაბარება 🎓", img: "ჯავახიშვილი.jpg" },
+    { text: "მანქანის ყიდვა 🚗", img: "მანქანის ყიდვა.jpg" },
+    { text: "პრავის აღება 🎫", img: "ef8eee34-01a8-45cf-8466-94eb5e3510cc.jpg" },
+    { text: "მოგზაურობა ✈️", img: "მოგზაურობსა.jpg" },
+    { text: "ოქროს მედალი 🥇", img: "ოქროს მედალი.jpg" },
+    { text: "გათხოვება 👰", img: "d168f281-8d5d-435f-8913-bacf7bc68f3a.jpg" },
+    { text: "სწავლა საზღვარგარეთ 🌍", img: "სწავლა საზღვარგარეთ.jpg" },
+    { text: "ლატარიაში ჯეკპოტი 💰", img: "ჯეკპოტი.avif" },
+    { text: "არაფერი 🤷‍♀️", img: "რაფერი.jpg" },
+    { text: "არაფერი 🙊", img: "რაფერი.jpg" }
+];
+
+let startAngle = 0;
+
+function drawWheel() {
+    const segments = gifts.length;
+    if (segments === 0) return;
+    const arc = Math.PI / (segments / 2);
+    ctx.clearRect(0, 0, 400, 400);
+    for (let i = 0; i < segments; i++) {
+        const angle = startAngle + i * arc;
+        ctx.fillStyle = i % 2 === 0 ? "#ffccda" : "#a29bfe"; 
+        ctx.beginPath(); ctx.arc(200, 200, 190, angle, angle + arc, false);
+        ctx.lineTo(200, 200); ctx.fill();
+        ctx.save();
+        ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.font = 'bold 20px Arial';
+        ctx.translate(200 + Math.cos(angle + arc/2) * 160, 200 + Math.sin(angle + arc/2) * 160);
+        ctx.rotate(angle + arc/2 + Math.PI/2);
+        ctx.fillText(i + 1, -5, 0);
+        ctx.restore();
+    }
+}
+
+function spinWheel() {
+    if (gifts.length === 0) return;
+    giftImg.style.display = "none";
+    winnerText.innerText = "საბედისწერო წამები... ✨";
+    spinBtn.disabled = true;
+    
+    let spinAngleStart = Math.random() * 10 + 15;
+    let spinTime = 0;
+    let spinTimeTotal = 7000;
+    
+    function rotate() {
+        spinTime += 30;
+        if (spinTime >= spinTimeTotal) { stopRotate(); return; }
+        const spinAngle = spinAngleStart - (spinTime / spinTimeTotal * spinAngleStart);
+        startAngle += (spinAngle * Math.PI / 180);
+        drawWheel();
+        requestAnimationFrame(rotate);
+    }
+    rotate();
+}
+
+function stopRotate() {
+    const segments = gifts.length;
+    const arc = Math.PI / (segments / 2);
+    const degrees = startAngle * 180 / Math.PI + 90;
+    const index = Math.floor((360 - degrees % 360) / (arc * 180 / Math.PI)) % segments;
+    const result = gifts[index];
+    
+    giftImg.src = result.img;
+    giftImg.style.display = "block";
+    winnerText.innerText = "🏆 ამოვიდა: " + result.text;
+    
+    if(!result.text.includes("არაფერი")) document.getElementById("applauseSound").play();
+    else document.getElementById("failSound").play();
+    
+    gifts.splice(index, 1);
+    setTimeout(() => {
+        drawWheel();
+        if(gifts.length > 0) spinBtn.disabled = false;
+    }, 4500);
+}
+
+let musicOn = false;
+function toggleMusic() { const m = document.getElementById("bgMusic"); if(!musicOn) m.play(); else m.pause(); musicOn = !musicOn; }
+function surprise() { alert("ეკა, შენ საუკეთესო ხარ! ❤️"); }
+function goTikTok() { window.open("https://www.tiktok.com/@bufordoverland2/video/7535427011280506143", "_blank"); }
+
+drawWheel();
+</script>
+</body>
+</html>
